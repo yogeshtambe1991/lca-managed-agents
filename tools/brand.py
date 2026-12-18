@@ -33,3 +33,10 @@ def describe_brand(format: str) -> str:
 # so it uses your brand's exact values, and the critic uses it to check them.
 # The logic is already written in describe_brand above: the tool's body is just
 #     return describe_brand(format)
+
+@tool
+def get_brand(format: str) -> str:
+    """Get the brand's colors, fonts, and canvas size for a given format.
+    Args: 
+        format (str): The format to get the brand for."""
+    return describe_brand(format)

@@ -8,4 +8,5 @@ dependencies = [
     "langchain-anthropic>=1.5.1",
     "langchain-core>=1.5.3",
     "httpx",
+    "colorama>=0.4.6 ; sys_platform == 'win32'",
 ]

@@ -24,7 +24,7 @@ Use the **background** color as the canvas.
 1. **The number:** heading font, weight 700, 220 to 320px, in **primary**. Its baseline sits just below the middle of the canvas.
 2. **Label:** what the number counts, body font, weight 600, 40 to 48px, in **text**, about 100px below the number's baseline.
 3. **Context** (optional): the change, like "Up 7.3% from last week", body font, weight 500, 32px. Highlight just the change with a small **accent** box behind it, and make sure the text on the box passes contrast.
-4. **Source:** body font, weight 400, 24px, in **muted**, at the bottom left.
+4. **Source:** body font, weight 400, 24px (32px on `story` and `slide`), in **muted**, at the bottom left.
 
 Keep a 96px margin on every side, and left-align everything.
 

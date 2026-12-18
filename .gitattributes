@@ -1,0 +1,4 @@
+# Harbor Task files run in Linux containers; keep LF so test.sh and seed bytes match.
+evals/** text eol=lf
+# Shell scripts run in Linux sandboxes and containers.
+*.sh text eol=lf

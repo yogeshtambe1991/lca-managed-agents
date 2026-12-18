@@ -1,0 +1,17 @@
+schema_version = "1.4"
+
+[metadata]
+suite = "design-studio"
+capability = "re-laying out an existing design for new formats (async format-studio), exact copy, brand minimums"
+
+[agent]
+# The lead agent, critic subagent, async format-studio, and local Agent Server startup share this budget.
+timeout_sec = 900.0
+
+[verifier]
+timeout_sec = 120.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096

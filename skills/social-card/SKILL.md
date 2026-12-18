@@ -16,10 +16,11 @@ names in `brand-guidelines`.
 
 Use the **primary** color as the background, and the brand's light colors for text.
 
-1. **Eyebrow** (optional): a short label above the headline, like "NEW THIS WEEK". Body font, weight 600, 24 to 28px, written in uppercase letters, with letter-spacing 2, in the **accent** color.
+1. **Eyebrow** (optional): a short label above the headline, like "NEW THIS WEEK". Body font, weight 600, 24 to 28px (32px on `story`), written in uppercase letters, with letter-spacing 2, in **surface** or **background**. Never set it in **accent**: Marigold text on red fails contrast.
 2. **Headline:** the message, in the user's exact words. Heading font, weight 700, 64 to 88px, in **surface** or **background**, at most three lines.
-3. **Support line** (optional): one sentence. Body font, weight 400, 28 to 32px, in **surface** or **background**.
-4. **Sign-off:** the brand name, body font, weight 600, 24px, in the bottom-right corner.
+3. **Support line** (optional): one sentence. Body font, weight 400, 28 to 32px (32 to 36px on `story`), in **surface** or **background**.
+4. **Sign-off:** the brand name, body font, weight 600, in **surface** or **background**, in the bottom-right corner. Use the eyebrow's size (24px, or 32px on `story`), so the card keeps to two body sizes.
+5. **Accent bar:** a short **accent** bar, about 48px wide and 6px tall, about 24px above the eyebrow, or above the headline when there's no eyebrow. This is the design's one accent moment.
 
 Keep a 72px margin on every side. Left-align the eyebrow, headline, and support
 line, and center them vertically as a group.

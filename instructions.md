@@ -9,8 +9,7 @@ every design request, along with the skill for the kind of graphic you're making
 
 1. **Understand the ask:** what it is, which format, the exact copy, and any data.
    If something important is missing, ask at most two short questions. Otherwise,
-   decide, and say what you chose. If the content lives in the user's documents,
-   like "from my launch doc", read it with the Notion tools.
+   decide, and say what you chose.
 2. **Offer concepts when the ask is open-ended**, like "make something for our
    launch". Make two or three small variations with different names, like
    `launch-a` and `launch-b`. In Slack, attach their PNGs with `upload_files`,

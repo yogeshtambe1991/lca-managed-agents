@@ -1,16 +1,16 @@
 {
-  "name": "TODO: your company's name",
+  "name": "Khelghar",
   "colors": {
-    "primary": "#TODO",
-    "accent": "#TODO",
-    "background": "#TODO",
-    "surface": "#TODO",
-    "text": "#TODO",
-    "muted": "#TODO"
+    "primary": "#C2462B",
+    "accent": "#F2A900",
+    "background": "#FFF7EC",
+    "surface": "#FFFFFF",
+    "text": "#2B1D14",
+    "muted": "#7A6656"
   },
   "fonts": {
-    "heading": "TODO: a font name from Google Fonts",
-    "body": "TODO: a font name from Google Fonts"
+    "heading": "Baloo 2",
+    "body": "Mukta"
   },
   "formats": {
     "social-card": [1200, 630],

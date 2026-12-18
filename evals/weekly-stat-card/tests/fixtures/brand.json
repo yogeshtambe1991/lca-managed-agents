@@ -1,0 +1,21 @@
+{
+  "name": "Khelghar",
+  "colors": {
+    "primary": "#C2462B",
+    "accent": "#F2A900",
+    "background": "#FFF7EC",
+    "surface": "#FFFFFF",
+    "text": "#2B1D14",
+    "muted": "#7A6656"
+  },
+  "fonts": {
+    "heading": "Baloo 2",
+    "body": "Mukta"
+  },
+  "formats": {
+    "social-card": [1200, 630],
+    "square": [1080, 1080],
+    "story": [1080, 1920],
+    "slide": [1920, 1080]
+  }
+}

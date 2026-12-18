@@ -9,12 +9,61 @@
 
 import json
 import os
+import uuid
 
 import httpx
 from langchain.tools import tool
 from langgraph.types import interrupt
 from langsmith import uuid7
 from managed_deepagents import INTERRUPT_CORRELATION_KEY, ManagedDeepAgentRuntime, connections
+
+
+def correlation_id_for(runtime: ManagedDeepAgentRuntime) -> str:
+    """The same ID every time this tool call runs, so its resume can recognize its own buttons."""
+    if runtime.tool_call_id is None:
+        return str(uuid7())
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"design-studio-buttons:{runtime.tool_call_id}"))
+
+
+def is_answer_to(runtime: ManagedDeepAgentRuntime, correlation_id: str) -> bool:
+    """Whether this run was resumed by a click on the buttons posted with correlation_id."""
+    event = runtime.channel.event or {}
+    return event.get("type") == "user_prompt_response" and event.get("correlation_id") == correlation_id
+
+
+async def post_buttons(
+    runtime: ManagedDeepAgentRuntime, question: str, buttons: list[tuple[str, str]], correlation_id: str
+) -> str | None:
+    """Post the question with one button per (action_id, label) in the user's Slack thread.
+
+    Returns Slack's error, or None when the message was posted.
+    """
+    event = runtime.channel.raw_event
+    value = json.dumps({INTERRUPT_CORRELATION_KEY: correlation_id})
+    elements = [
+        {"type": "button", "action_id": action_id, "text": {"type": "plain_text", "text": label[:75]}, "value": value}
+        for action_id, label in buttons
+    ]
+    token = await connections.get("mda/slack-bot-token", {"type": "agent"})
+    try:
+        async with httpx.AsyncClient(timeout=30) as client:
+            posted = await client.post(
+                "https://slack.com/api/chat.postMessage",
+                headers={"Authorization": f"Bearer {token}"},
+                json={
+                    "channel": event["channel"],
+                    "thread_ts": event.get("thread_ts") or event["ts"],
+                    "text": question,
+                    "blocks": [
+                        {"type": "section", "text": {"type": "mrkdwn", "text": question}},
+                        {"type": "actions", "elements": elements},
+                    ],
+                },
+            )
+        result = posted.json()
+    except (httpx.HTTPError, ValueError) as error:
+        return str(error) or type(error).__name__
+    return None if result.get("ok") else str(result.get("error"))
 
 
 @tool(parse_docstring=True)
@@ -38,19 +87,26 @@ async def publish_design(name: str, caption: str, runtime: ManagedDeepAgentRunti
     # Slack's upload flow: get an upload URL, send the file, then share it in the channel.
     token = await connections.get("mda/slack-bot-token", {"type": "agent"})
     headers = {"Authorization": f"Bearer {token}"}
-    async with httpx.AsyncClient(timeout=60) as client:
-        upload = (await client.post(
-            "https://slack.com/api/files.getUploadURLExternal",
-            headers=headers,
-            data={"filename": f"{name}.png", "length": str(len(png.content))},
-        )).json()
-        await client.post(upload["upload_url"], content=png.content)
-        done = (await client.post(
-            "https://slack.com/api/files.completeUploadExternal",
-            headers=headers,
-            json={"files": [{"id": upload["file_id"]}], "channel_id": channel_id, "initial_comment": caption},
-        )).json()
-    return f"Published {name} to Slack." if done.get("ok") else f"Slack said: {done.get('error')}"
+    try:
+        async with httpx.AsyncClient(timeout=60) as client:
+            upload = (await client.post(
+                "https://slack.com/api/files.getUploadURLExternal",
+                headers=headers,
+                data={"filename": f"{name}.png", "length": str(len(png.content))},
+            )).json()
+            if not upload.get("ok"):
+                return f"Couldn't publish {name}. Slack said: {upload.get('error')}"
+            sent = await client.post(upload["upload_url"], content=png.content)
+            if sent.status_code != 200:
+                return f"Couldn't publish {name}: the file upload failed with HTTP {sent.status_code}."
+            done = (await client.post(
+                "https://slack.com/api/files.completeUploadExternal",
+                headers=headers,
+                json={"files": [{"id": upload["file_id"]}], "channel_id": channel_id, "initial_comment": caption},
+            )).json()
+    except (httpx.HTTPError, ValueError) as error:
+        return f"Couldn't publish {name}: {error or type(error).__name__}"
+    return f"Published {name} to Slack." if done.get("ok") else f"Couldn't publish {name}. Slack said: {done.get('error')}"
 
 
 @tool(parse_docstring=True)
@@ -67,30 +123,17 @@ async def choose_concept(question: str, options: list[str], runtime: ManagedDeep
     if channel is None or channel.provider != "slack":
         return "Concept buttons only work in Slack. Ask the user in chat which concept they prefer."
 
-    correlation_id = str(uuid7())
-    # When the run resumes, the tool runs again from the top, so only post on the first pass.
-    if channel.event["type"] != "user_prompt_response":
-        event = channel.raw_event
-        value = json.dumps({INTERRUPT_CORRELATION_KEY: correlation_id})
-        buttons = [
-            {"type": "button", "action_id": f"concept-{i}", "text": {"type": "plain_text", "text": label[:75]}, "value": value}
-            for i, label in enumerate(options)
-        ]
-        token = await connections.get("mda/slack-bot-token", {"type": "agent"})
-        async with httpx.AsyncClient(timeout=30) as client:
-            await client.post(
-                "https://slack.com/api/chat.postMessage",
-                headers={"Authorization": f"Bearer {token}"},
-                json={
-                    "channel": event["channel"],
-                    "thread_ts": event.get("thread_ts") or event["ts"],
-                    "text": question,
-                    "blocks": [
-                        {"type": "section", "text": {"type": "mrkdwn", "text": question}},
-                        {"type": "actions", "elements": buttons},
-                    ],
-                },
-            )
+    correlation_id = correlation_id_for(runtime)
+    # On resume the tool runs again from the top, so don't post the buttons again for their own click.
+    if not is_answer_to(runtime, correlation_id):
+        buttons = [(f"concept-{i}", label) for i, label in enumerate(options)]
+        error = await post_buttons(runtime, question, buttons, correlation_id)
+        if error:
+            return f"Couldn't post the concept buttons: {error}. Ask the user in chat which concept they prefer."
 
     response = interrupt({INTERRUPT_CORRELATION_KEY: correlation_id})
-    return f"The user chose: {options[int(response['action'].removeprefix('concept-'))]}"
+    action = str(response.get("action", "")) if isinstance(response, dict) else ""
+    index = action.removeprefix("concept-")
+    if index.isdigit() and int(index) < len(options):
+        return f"The user chose: {options[int(index)]}"
+    return f"Couldn't tell which concept the user picked ({action!r}). Ask them in chat."

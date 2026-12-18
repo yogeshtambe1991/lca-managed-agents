@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <rect width="1920" height="1080" fill="#C2462B"/>
+  <rect x="144" y="330" width="64" height="8" fill="#F2A900"/>
+  <text x="144" y="470" font-family="'Baloo 2', sans-serif" font-weight="700" font-size="128" fill="#FFFFFF">
+    <tspan x="144" dy="0">Lagori league</tspan>
+    <tspan x="144" dy="140">starts Saturday</tspan>
+  </text>
+  <text x="144" y="730" font-family="Mukta, sans-serif" font-weight="400" font-size="40" fill="#FFF7EC">Bring your family to Tathawade ground, 7 am.</text>
+  <text x="1776" y="984" text-anchor="end" font-family="Mukta, sans-serif" font-weight="600" font-size="32" fill="#FFFFFF">Khelghar</text>
+</svg>
